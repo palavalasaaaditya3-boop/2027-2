@@ -1,295 +1,507 @@
-import { useState, useEffect } from 'react';
-import type { CSSProperties } from 'react';
-import './App.css';
-
-type Screen = 'question' | 'battery' | 'walking' | 'message' | 'newyear';
-
-type BatteryInfo = EventTarget & {
-  level: number;
-  charging: boolean;
-};
-
-function App() {
-  const [battery, setBattery] = useState<number | null>(null);
-  const [charging, setCharging] = useState(false);
-  const [screen, setScreen] = useState<Screen>('question');
-
-  // 💌 CUSTOMIZE YOUR PERSONAL MESSAGE HERE
-  const customMessage = ` 
-
-I made this little sunflower world  for you! 🌻
-
-Some people are like sunshine.
-They make everything around them brighter.
-
-thanks for being you with me 
-
-Just like sunflowers follow the sunshine,
-I hope happiness always follows you.
-
-Never forget how special you are.
-
-Keep smiling, my little Sister 🐧🌻
-
-`;
-
-  // 🎆 CUSTOMIZE YOUR NEW YEAR MESSAGE HERE
-  const newYearMessage = `
-
-  Cannot send you virtual sweets tho
-
-Happy New Year 2027! 🎆
-
-A new year, a new beginning,
-and another 365 days of beautiful possibilities.
-
-May your days be filled with sunshine,
-your heart with happiness,
-and your life with countless reasons to smile.
-
-I hope this year brings you closer
-to every dream you've been wishing for.
-
-Keep shining and smiling , Dear sisterrrrrrrrrrrr 🌻💛
-`;
-
-  // 🔋 READ REAL DEVICE BATTERY
-  useEffect(() => {
-    let active = true;
-    let manager: BatteryInfo | null = null;
-
-    const updateBattery = () => {
-      if (!active || !manager) return;
-
-      setBattery(Math.round(manager.level * 100));
-      setCharging(manager.charging);
-    };
-
-    const loadBattery = async () => {
-      const batteryNavigator = navigator as Navigator & {
-        getBattery?: () => Promise<BatteryInfo>;
-      };
-
-      if (!batteryNavigator.getBattery) return;
-
-      try {
-        const result = await batteryNavigator.getBattery();
-
-        if (!active) return;
-
-        manager = result;
-        updateBattery();
-
-        result.addEventListener('levelchange', updateBattery);
-        result.addEventListener('chargingchange', updateBattery);
-      } catch {
-        console.log('Battery information unavailable');
-      }
-    };
-
-    loadBattery();
-
-    return () => {
-      active = false;
-
-      if (manager) {
-        manager.removeEventListener('levelchange', updateBattery);
-        manager.removeEventListener('chargingchange', updateBattery);
-      }
-    };
-  }, []);
-
-  // 🐧 WALKING PENGUIN TIMER
-  useEffect(() => {
-    if (screen !== 'walking') return;
-
-    const timer = window.setTimeout(() => {
-      setScreen('message');
-    }, 5000);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [screen]);
-
-  return (
-    <main className="app">
-      {/* 🌻 SLOW SUNFLOWER SWIRL */}
-      <div className="sunflower-swirl" aria-hidden="true">
-        {Array.from({ length: 16 }, (_, i) => (
-          <span
-            key={i}
-            className="swirl-flower"
-            style={
-              {
-                '--delay': `${i * -1.875}s`,
-              } as CSSProperties
-            }
-          >
-            🌻
-          </span>
-        ))}
-      </div>
-
-      {/* 💛 QUESTION SCREEN */}
-      {screen === 'question' && (
-        <section className="question-screen">
-          <div className="question-flower">🌻</div>
-
-          <h1>Hey ghostyyyy💛</h1>
-
-          <div className="question-card">
-            <h2>A unique greeting for 2027 💛</h2>
-
-            <p>From your brother 🌻</p>
-
-            <div className="question-options">
-              <button type="button" onClick={() => setScreen('battery')}>
-                exited?
-              </button>
-
-              <button type="button" onClick={() => setScreen('battery')}>
-                ✨ yk its already boring 😂
-              </button>
-
-              <button type="button" onClick={() => setScreen('battery')}>
-                💛 getting annoyed already?
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 🔋 BATTERY SCREEN */}
-      {screen === 'battery' && (
-        <section className="battery-screen">
-          <h1> Your fruit brand is hacked 👻</h1>
-
-          <p> you dont trust me ?? Look at your battery % ⚡💛</p>
-
-          <div className="battery">
-            <div
-              className="battery-fill"
-              style={{
-                height: `${battery ?? 0}%`,
-              }}
-            />
-
-            <div className="battery-content">
-              <h2>{battery === null ? '🔋' : `${battery}%`}</h2>
-
-              <p>
-                {battery === null
-                  ? 'Battery unavailable'
-                  : charging
-                  ? '⚡ Charging'
-                  : '⚡ Energy Level 💛'}
-              </p>
-
-              <button
-                type="button"
-                className="battery-button"
-                onClick={() => setScreen('walking')}
-              >
-                Guess what
-              </button>
-            </div>
-          </div>
-
-          <p>
-            I wish I could make you 100% happy every single day! Unlike your
-            mobile charge 🙂
-          </p>
-        </section>
-      )}
-
-      {/* 🐧 WALKING PENGUIN SCREEN */}
-      {screen === 'walking' && (
-        <section className="walking-screen">
-          <h1>ohh someone is Coming... 💛</h1>
-
-          <div className="walking-area">
-            <div className="walking-penguin">
-              <span className="penguin-body">🐧</span>
-
-              <span className="held-sunflower">🌻</span>
-            </div>
-          </div>
-
-          <h2>Waddle... Waddle... 🐧🌻</h2>
-
-          <p>Bringing a little surprise for you!</p>
-        </section>
-      )}
-
-      {/* 💌 PERSONAL MESSAGE SCREEN */}
-      {screen === 'message' && (
-        <section className="message-screen">
-          <div className="sunflower">🌻</div>
-
-          <h1> Sisterrrrrrrrrrrrrrr 💛</h1>
-
-          <div className="message-card">
-            <p>{customMessage}</p>
-          </div>
-
-          <div className="flowers">🌻 💛 🌼 🐧 🌼 💛 🌻</div>
-
-          <button
-            type="button"
-            className="newyear-button"
-            onClick={() => setScreen('newyear')}
-          >
-            🎁 Click for New Year Surprise 🎆
-          </button>
-        </section>
-      )}
-
-      {/* 🎆 NEW YEAR SURPRISE SCREEN */}
-      {screen === 'newyear' && (
-        <section className="newyear-screen">
-          {/* EXPLOSION */}
-          <div className="love-explosion" aria-hidden="true">
-            {Array.from({ length: 35 }, (_, i) => (
-              <span
-                key={i}
-                className="love-heart"
-                style={
-                  {
-                    '--x': `${(i * 37) % 100}%`,
-                    '--delay': `${(i % 12) * 0.3}s`,
-                    '--duration': `${3 + (i % 5)}s`,
-                    '--size': `${20 + (i % 4) * 10}px`,
-                  } as CSSProperties
-                }
-              >
-                {['🎈', '✨', '🎉', '🎊', '👻'][i % 5]}
-              </span>
-            ))}
-          </div>
-          <div className="newyear-fireworks">🎆 ✨ 🎇 ✨ 🎆</div>
-
-          <h1>🎉 Happy New Year 2027! 🎉</h1>
-
-          <h2>To My kindesttttt sister 💛</h2>
-
-          <div className="newyear-card">
-            <p>{newYearMessage}</p>
-          </div>
-
-          <div className="flowers">🌻 🎆 💛 🐧 💛 🎆 🌻</div>
-
-          <button
-            type="button"
-            className="back-button"
-            onClick={() => setScreen('question')}
-          >
-            🌻 Start Again 💛
-          </button>
-        </section>
-      )}
-    </main>
-  );
+* {
+  box-sizing: border-box;
 }
 
-export default App;
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'Trebuchet MS', sans-serif;
+}
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* 🌻 ALL SCREENS */
+
+.question-screen,
+.battery-screen,
+.walking-screen,
+.message-screen,
+.newyear-screen {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 35px 20px;
+  text-align: center;
+  color: #805b36;
+
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(255, 255, 255, 0.95),
+      transparent 35%
+    ),
+    radial-gradient(circle at 85% 80%, rgba(255, 180, 0, 0.5), transparent 45%),
+    linear-gradient(135deg, #fffde7, #fff3a3, #ffdf70, #ffd6d9, #fff0b3);
+
+  background-size: 200% 200%;
+  animation: sunflowerGlow 9s ease-in-out infinite alternate;
+}
+
+/* ✨ GLOSSY SHINE */
+
+.question-screen::before,
+.battery-screen::before,
+.walking-screen::before,
+.message-screen::before,
+.newyear-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 45%,
+    transparent 65%
+  );
+
+  animation: glossyShine 8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 🌻 SLOW SUNFLOWER SWIRL */
+
+.sunflower-swirl {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.swirl-flower {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  font-size: clamp(20px, 4vw, 42px);
+  opacity: 0;
+
+  filter: drop-shadow(0 4px 8px rgba(170, 110, 0, 0.2));
+
+  animation: sunflowerSpiral 30s linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes sunflowerSpiral {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) translateX(0) rotate(0deg)
+      scale(0.3);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.7;
+  }
+
+  75% {
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) rotate(1080deg) translateX(65vmax)
+      rotate(-1080deg) scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* 🌻 QUESTION SCREEN */
+
+.question-flower,
+.sunflower {
+  font-size: 85px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.question-screen h1,
+.message-screen h1,
+.newyear-screen h1 {
+  font-size: clamp(28px, 6vw, 48px);
+}
+
+.question-card,
+.message-card,
+.newyear-card {
+  max-width: 600px;
+  width: 100%;
+
+  padding: 30px;
+  margin: 20px 0;
+
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(15px);
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 25px;
+
+  box-shadow: 0 12px 35px rgba(180, 120, 0, 0.2);
+}
+
+.question-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.question-options button,
+.battery-button,
+.back-button,
+.newyear-button {
+  position: relative;
+  z-index: 10;
+
+  border: none;
+  border-radius: 30px;
+  padding: 14px 22px;
+
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #633d18;
+
+  background: linear-gradient(135deg, #ffffff, #fff4b8, #ffe27a);
+
+  box-shadow: 0 8px 20px rgba(175, 115, 0, 0.25);
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+button:focus-visible {
+  outline: 3px solid #805b36;
+  outline-offset: 3px;
+}
+
+/* 🔋 BATTERY */
+
+.battery {
+  position: relative;
+  width: 180px;
+  height: 320px;
+
+  margin: 40px auto;
+
+  border: 7px solid #805b36;
+  border-radius: 25px;
+
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(15px);
+
+  box-shadow: 0 15px 35px rgba(175, 115, 0, 0.25),
+    inset 0 3px 12px rgba(255, 255, 255, 0.8);
+}
+
+.battery::before {
+  content: '';
+  position: absolute;
+
+  width: 65px;
+  height: 14px;
+
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  background: #805b36;
+  border-radius: 8px 8px 0 0;
+}
+
+.battery-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+
+  background: linear-gradient(135deg, #fff8a6, #ffe066, #ffc300, #ffda44);
+
+  border-radius: 0 0 17px 17px;
+  transition: height 1s ease;
+}
+
+.battery-content {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 10px;
+  color: #624b29;
+}
+
+.battery-content h2 {
+  font-size: 38px;
+  margin-bottom: 0;
+}
+
+.battery-button {
+  margin-top: 18px;
+}
+
+/* 🐧 WALKING PENGUIN */
+
+.walking-screen {
+  overflow: hidden;
+}
+
+.walking-area {
+  width: 100%;
+  height: 240px;
+  position: relative;
+  overflow: hidden;
+}
+
+.walking-penguin {
+  position: absolute;
+  left: 0;
+
+  display: flex;
+  align-items: center;
+
+  animation: penguinWalk 5s linear forwards;
+}
+
+.penguin-body {
+  display: inline-block;
+  font-size: 100px;
+
+  animation: penguinWaddle 0.4s ease-in-out infinite alternate;
+}
+
+.held-sunflower {
+  display: inline-block;
+  font-size: 65px;
+  margin-left: -20px;
+  transform: rotate(-20deg);
+}
+
+@keyframes penguinWalk {
+  from {
+    left: -180px;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes penguinWaddle {
+  from {
+    transform: rotate(-12deg) translateY(0);
+  }
+
+  to {
+    transform: rotate(12deg) translateY(-12px);
+  }
+}
+
+/* 💌 MESSAGE SCREEN */
+
+.message-card p,
+.newyear-card p {
+  white-space: pre-line;
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+.flowers {
+  font-size: 28px;
+  margin-top: 20px;
+}
+
+.newyear-button {
+  margin-top: 25px;
+
+  background: linear-gradient(135deg, #ffd54f, #ffb74d, #ff80ab);
+
+  animation: surprisePulse 2s ease-in-out infinite;
+}
+
+/* 🎆 NEW YEAR SCREEN */
+
+.newyear-fireworks {
+  font-size: clamp(35px, 7vw, 65px);
+  animation: fireworksGlow 2s ease-in-out infinite alternate;
+}
+
+.newyear-screen h1 {
+  color: #a66b00;
+  text-shadow: 0 3px 12px rgba(255, 255, 255, 0.9);
+}
+
+.back-button {
+  margin-top: 25px;
+}
+
+/* ✨ ANIMATIONS */
+
+@keyframes sunflowerGlow {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes glossyShine {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+@keyframes fireworksGlow {
+  from {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes surprisePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(255, 193, 7, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(255, 193, 7, 0.9);
+  }
+}
+
+/* 📱 MOBILE */
+
+@media (max-width: 480px) {
+  .question-card,
+  .message-card,
+  .newyear-card {
+    padding: 20px;
+  }
+
+  .message-card p,
+  .newyear-card p {
+    font-size: 16px;
+  }
+
+  .penguin-body {
+    font-size: 75px;
+  }
+
+  .held-sunflower {
+    font-size: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swirl-flower {
+    display: none;
+  }
+}
+/* 💖 LOVE HEART EXPLOSION */
+
+.love-explosion {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.love-heart {
+  position: absolute;
+
+  bottom: -60px;
+  left: var(--x);
+
+  font-size: var(--size);
+
+  opacity: 0;
+
+  filter: drop-shadow(0 5px 8px rgba(255, 80, 130, 0.3));
+
+  animation: loveBurst var(--duration) ease-out infinite;
+  animation-delay: var(--delay);
+}
+
+/* 💕 HEARTS SHOOT UPWARD */
+
+@keyframes loveBurst {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.3) rotate(0deg);
+
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(-50vh) translateX(50px) scale(1.2) rotate(180deg);
+
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-120vh) translateX(-40px) scale(0.7) rotate(360deg);
+
+    opacity: 0;
+  }
+}
+
+/* 📱 MOBILE */
+
+@media (max-width: 480px) {
+  .love-heart {
+    font-size: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .love-heart {
+    animation: none;
+    display: none;
+  }
+}
